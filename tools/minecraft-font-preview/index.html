@@ -42,7 +42,6 @@
         .topbar-links {
             margin-left: auto;
             display: flex;
-            align-items: center;
             gap: 12px;
         }
 
@@ -77,7 +76,7 @@
         }
 
         .white {
-            color: #FFFFFF;
+            color: white;
         }
 
         .main {
@@ -85,7 +84,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 100px 20px 40px;
+            padding: 120px 20px 40px;
         }
 
         .container {
@@ -93,20 +92,47 @@
             max-width: 750px;
             display: flex;
             flex-direction: column;
-            gap: 25px;
+            gap: 20px;
         }
 
         .section-title {
-            color: #FFFFFF;
+            color: white;
             font-size: 19px;
             font-weight: bold;
             margin-bottom: 12px;
         }
 
+        .color-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .color-button {
+            width: 45px;
+            height: 42px;
+            border: 2px solid #555;
+            border-radius: 5px;
+            font-family: "Minecraft", sans-serif;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .color-button:hover {
+            transform: translateY(-3px);
+            border-color: white;
+        }
+
+        .color-button:active {
+            transform: scale(0.95);
+        }
+
         textarea {
             display: block;
             width: 100%;
-            height: 160px;
+            height: 200px;
             resize: none;
             padding: 18px;
             background: #252525;
@@ -114,8 +140,8 @@
             border-radius: 6px;
             outline: none;
             color: white;
-            font-size: 16px;
-            font-family: Arial, sans-serif;
+            font-size: 20px;
+            font-family: "Minecraft", sans-serif;
             transition: border-color 0.2s;
         }
 
@@ -127,33 +153,10 @@
             color: #777;
         }
 
-        .preview {
-            width: 100%;
-            min-height: 140px;
-            padding: 25px;
-            background: #252525;
-            border: 2px solid #444;
-            border-radius: 6px;
-            color: white;
-            font-family: "Minecraft", sans-serif;
-            font-size: 22px;
-            overflow-wrap: anywhere;
-            white-space: pre-wrap;
-        }
-
-        .preview:empty::before {
-            content: "Your preview will appear here...";
-            color: #777;
-        }
-
         @media (max-width: 600px) {
             .page-title {
                 left: 20px;
                 font-size: 23px;
-            }
-
-            .container {
-                max-width: 100%;
             }
 
             .topbar {
@@ -181,13 +184,8 @@
         <span class="topbar-title">SadCatz's Website</span>
 
         <nav class="topbar-links">
-            <a class="topbar-button" href="https://sdct-code.github.io/tools/">
-                Tools
-            </a>
-
-            <a class="topbar-button" href="https://sdct-code.github.io">
-                Home
-            </a>
+            <a class="topbar-button" href="https://sdct-code.github.io/tools/">Tools</a>
+            <a class="topbar-button" href="https://sdct-code.github.io">Home</a>
         </nav>
     </header>
 
@@ -199,28 +197,77 @@
     <main class="main">
         <div class="container">
             <section>
-                <div class="section-title">Your text</div>
+                <div class="section-title">Minecraft colors</div>
+
+                <div class="color-buttons" id="colorButtons"></div>
+            </section>
+
+            <section>
+                <div class="section-title">Text editor & preview</div>
 
                 <textarea
                     id="textInput"
                     placeholder="Type something here..."
+                    spellcheck="false"
                 ></textarea>
-            </section>
-
-            <section>
-                <div class="section-title">Text preview</div>
-
-                <div class="preview" id="preview"></div>
             </section>
         </div>
     </main>
 
     <script>
         const input = document.getElementById("textInput");
-        const preview = document.getElementById("preview");
+        const colorButtons = document.getElementById("colorButtons");
 
-        input.addEventListener("input", () => {
-            preview.textContent = input.value;
+        const colors = [
+            { code: "&4", color: "#AA0000", name: "Dark Red" },
+            { code: "&c", color: "#FF5555", name: "Red" },
+            { code: "&6", color: "#FFAA00", name: "Gold" },
+            { code: "&e", color: "#FFFF55", name: "Yellow" },
+            { code: "&2", color: "#00AA00", name: "Dark Green" },
+            { code: "&a", color: "#55FF55", name: "Green" },
+            { code: "&b", color: "#55FFFF", name: "Aqua" },
+            { code: "&3", color: "#00AAAA", name: "Dark Aqua" },
+            { code: "&9", color: "#5555FF", name: "Blue" },
+            { code: "&1", color: "#0000AA", name: "Dark Blue" },
+            { code: "&5", color: "#AA00AA", name: "Dark Purple" },
+            { code: "&d", color: "#FF55FF", name: "Light Purple" },
+            { code: "&f", color: "#FFFFFF", name: "White" },
+            { code: "&7", color: "#AAAAAA", name: "Gray" },
+            { code: "&8", color: "#555555", name: "Dark Gray" },
+            { code: "&0", color: "#000000", name: "Black" }
+        ];
+
+        colors.forEach(item => {
+            const button = document.createElement("button");
+
+            button.className = "color-button";
+            button.textContent = item.code;
+            button.title = item.name;
+            button.style.backgroundColor = item.color;
+            button.style.color = ["&0", "&1", "&2", "&3", "&4", "&5", "&8"].includes(item.code)
+                ? "white"
+                : "black";
+
+            button.addEventListener("click", () => {
+                const start = input.selectionStart;
+                const end = input.selectionEnd;
+
+                if (start === end) {
+                    input.setRangeText(item.code, start, end, "end");
+                } else {
+                    const selected = input.value.substring(start, end);
+                    input.setRangeText(item.code + selected, start, end, "select");
+                    input.setSelectionRange(
+                        start + item.code.length,
+                        end + item.code.length
+                    );
+                }
+
+                input.focus();
+                input.dispatchEvent(new Event("input"));
+            });
+
+            colorButtons.appendChild(button);
         });
     </script>
 </body>
